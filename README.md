@@ -1,45 +1,87 @@
-**Edit a file, create a new file, and clone from Bitbucket in under 2 minutes**
+# 写経サイト
 
-When you're done, you can delete the content in this README and update the file with details for others getting started with your repository.
+## 概要
+このサイトは、お手本の文字を正確に写す練習ができるWebアプリケーションです！
 
-*We recommend that you open this README in another tab as you perform the tasks below. You can [watch our video](https://youtu.be/0ocf7u76WSo) for a full demo of all the steps in this tutorial. Open the video in a new tab to avoid leaving Bitbucket.*
+## 機能仕様
 
----
+### 1. 表示機能
+- お手本テキストの表示
+  - 現在のサンプルテキスト：「諸行無常。是生滅法。生滅滅已。寂滅為楽。」
+  - グレーの背景色で表示
+  - 適切なフォントサイズと余白で表示
+  - テキストのコピー防止機能
+    - テキスト選択の無効化
+    - 右クリックメニューの無効化
+    - キーボードショートカットでのコピー防止
+- 連続写経日数の表示
+  - タイトル下に「〇〇日連続で実施中！！」の形式で表示
+  - 中央揃えで青色のテキスト表示
+  - フォントサイズ1.2emで強調表示
+- 正解時のポップアップ表示
+  - 「やったね！」というメッセージを表示
+  - 1日1回のみ表示
+  - エンターキーで閉じることが可能
+  - オーバーレイで背景を暗く表示
 
-## Edit a file
+### 2. 入力機能
+- テキストエリアによる文字入力
+  - プレースホルダーテキスト：「上のお手本を写してください」
+  - 十分な入力スペース（高さ120px）
+  - 見やすいフォントサイズと余白
 
-You’ll start by editing this README file to learn how to edit a file in Bitbucket.
+### 3. 判定機能
+- リアルタイムでの入力判定
+  - 入力文字列とサンプルテキストの比較
+  - 以下の要素は判定から除外
+    - 文字列の前後の空白
+    - 改行
+  - 判定結果の表示
+    - 正解時：緑色で「正解です！」と表示
+    - 不正解時：赤色で「まだ正しくありません」と表示
+- 連続写経日数の記録
+  - 正解時に日付を記録
+  - ローカルストレージに開始日と最新日を保存
+  - 連続日が途切れた場合は記録をリセット
+- ポップアップ表示の制御
+  - ローカルストレージに最後の表示日を保存
+  - 同じ日には表示しない
+  - 日付が変わると再度表示可能
 
-1. Click **Source** on the left side.
-2. Click the README.md link from the list of files.
-3. Click the **Edit** button.
-4. Delete the following text: *Delete this line to make a change to the README from Bitbucket.*
-5. After making your change, click **Commit** and then **Commit** again in the dialog. The commit page will open and you’ll see the change you just made.
-6. Go back to the **Source** page.
+### 4. リセット機能
+- リセットボタンによる入力クリア
+  - テキストエリアの内容を空に
+  - 判定結果の表示をクリア
 
----
+## 技術仕様
 
-## Create a file
+### 使用技術
+- HTML5
+- CSS3
+- JavaScript (ES6+)
+- ローカルストレージ（データ保存用）
 
-Next, you’ll add a new file to this repository.
+### スタイル仕様
+- フォント：Noto Sans JP
+- カラースキーム
+  - 背景色：#f9f9f9
+  - コンテナ背景色：#fff
+  - 正解表示色：#2e7d32
+  - 不正解表示色：#c62828
+  - ボタン背景色：#1976d2
+  - 連続日数表示色：#1976d2
 
-1. Click the **New file** button at the top of the **Source** page.
-2. Give the file a filename of **contributors.txt**.
-3. Enter your name in the empty file space.
-4. Click **Commit** and then **Commit** again in the dialog.
-5. Go back to the **Source** page.
+### レスポンシブ対応
+- ビューポート設定：width=device-width, initial-scale=1
+- コンテナ最大幅：600px
+- モバイルフレンドリーなデザイン
 
-Before you move on, go ahead and explore the repository. You've already seen the **Source** page, but check out the **Commits**, **Branches**, and **Settings** pages.
-
----
-
-## Clone a repository
-
-Use these steps to clone from SourceTree, our client for using the repository command-line free. Cloning allows you to work on your files locally. If you don't yet have SourceTree, [download and install first](https://www.sourcetreeapp.com/). If you prefer to clone from the command line, see [Clone a repository](https://confluence.atlassian.com/x/4whODQ).
-
-1. You’ll see the clone button under the **Source** heading. Click that button.
-2. Now click **Check out in SourceTree**. You may need to create a SourceTree account or log in.
-3. When you see the **Clone New** dialog in SourceTree, update the destination path and name if you’d like to and then click **Clone**.
-4. Open the directory you just created to see your repository’s files.
-
-Now that you're more familiar with your Bitbucket repository, go ahead and add a new file locally. You can [push your change back to Bitbucket with SourceTree](https://confluence.atlassian.com/x/iqyBMg), or you can [add, commit,](https://confluence.atlassian.com/x/8QhODQ) and [push from the command line](https://confluence.atlassian.com/x/NQ0zDQ).
+## 使用方法
+1. ブラウザでindex.htmlを開く
+2. お手本の文字を確認
+3. テキストエリアに同じ文字を入力
+4. リアルタイムで判定結果を確認
+5. 正解時に連続写経日数が更新
+6. 正解時に「やったね！」ポップアップが表示（1日1回）
+7. エンターキーでポップアップを閉じる
+8. 必要に応じてリセットボタンでクリア

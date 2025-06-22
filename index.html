@@ -1,0 +1,193 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>写経サイト</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: 'Noto Sans JP', sans-serif; background: #f9f9f9; margin: 0; padding: 0; }
+    .container { max-width: 600px; margin: 40px auto; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px #ddd; padding: 32px; }
+    h1 { text-align: center; color: #333; }
+    .sample { 
+      font-size: 1.2em; 
+      background: #f0f0f0; 
+      padding: 16px; 
+      border-radius: 6px; 
+      margin-bottom: 24px; 
+      user-select: none; 
+      -webkit-user-select: none; 
+      -moz-user-select: none; 
+      -ms-user-select: none; 
+    }
+    textarea { width: 100%; height: 120px; font-size: 1.1em; padding: 12px; border-radius: 6px; border: 1px solid #ccc; margin-bottom: 16px; }
+    .result { font-size: 1.1em; margin-bottom: 16px; }
+    .correct { color: #2e7d32; }
+    .incorrect { color: #c62828; }
+    button { padding: 10px 24px; font-size: 1em; border: none; border-radius: 6px; background: #1976d2; color: #fff; cursor: pointer; }
+    button:disabled { background: #aaa; }
+    .streak { 
+      text-align: center; 
+      font-size: 1.2em; 
+      margin: 10px 0 20px 0; 
+      color: #1976d2; 
+    }
+    .popup {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      z-index: 1000;
+      text-align: center;
+    }
+    .popup-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>写経サイト</h1>
+    <div class="streak" id="streak"></div>
+    <div class="sample" id="sampleText" oncontextmenu="return false;">
+      諸行無常。<br>
+      是生滅法。<br>
+      生滅滅已。<br>
+      寂滅為楽。
+    </div>
+    <div class="result" id="result"></div>
+    <textarea id="userInput" placeholder="上のお手本を写してください"></textarea>
+    <button id="resetBtn">リセット</button>
+  </div>
+  <div class="popup-overlay" id="popupOverlay"></div>
+  <div class="popup" id="popup">
+    <h2>やったね！</h2>
+    <p>正しく写経できました！</p>
+    <button onclick="closePopup()">閉じる</button>
+  </div>
+  <script>
+    const sample = `諸行無常。
+是生滅法。
+生滅滅已。
+寂滅為楽。`;
+
+    const userInput = document.getElementById('userInput');
+    const result = document.getElementById('result');
+    const resetBtn = document.getElementById('resetBtn');
+    const streakDiv = document.getElementById('streak');
+
+    // 日付フォーマット（YYYY-MM-DD）
+    function getToday() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    // 連続日数計算
+    function calcStreak(start, latest) {
+      const startDate = new Date(start);
+      const latestDate = new Date(latest);
+      return Math.floor((latestDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
+    }
+
+    // ステータス表示
+    function updateStreakUI() {
+      const start = localStorage.getItem('shakyo_start');
+      const latest = localStorage.getItem('shakyo_latest');
+      if (start && latest) {
+        const streak = calcStreak(start, latest);
+        streakDiv.textContent = `${streak}日連続で実施中！！`;
+      } else {
+        streakDiv.textContent = '0連続で実施中！！';
+      }
+    }
+
+    // 連続性チェック
+    function isConsecutive(latest, today) {
+      const latestDate = new Date(latest);
+      const todayDate = new Date(today);
+      const diff = (todayDate - latestDate) / (1000 * 60 * 60 * 24);
+      return diff === 1;
+    }
+
+    // 正解判定時の処理
+    function handleSuccess() {
+      const today = getToday();
+      const start = localStorage.getItem('shakyo_start');
+      const latest = localStorage.getItem('shakyo_latest');
+      if (!start || !latest) {
+        // 初回 or リセット後
+        localStorage.setItem('shakyo_start', today);
+        localStorage.setItem('shakyo_latest', today);
+      } else {
+        if (latest === today) {
+          // すでに今日記録済み
+          return;
+        } else if (isConsecutive(latest, today)) {
+          // 連続
+          localStorage.setItem('shakyo_latest', today);
+        } else {
+          // 途切れた
+          localStorage.removeItem('shakyo_start');
+          localStorage.removeItem('shakyo_latest');
+        }
+      }
+      updateStreakUI();
+    }
+
+    function showPopup() {
+      const today = getToday();
+      const lastPopupDate = localStorage.getItem('last_popup_date');
+      
+      if (lastPopupDate !== today) {
+        document.getElementById('popup').style.display = 'block';
+        document.getElementById('popupOverlay').style.display = 'block';
+        localStorage.setItem('last_popup_date', today);
+      }
+    }
+
+    function closePopup() {
+      document.getElementById('popup').style.display = 'none';
+      document.getElementById('popupOverlay').style.display = 'none';
+    }
+
+    // エンターキーでポップアップを閉じる
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && document.getElementById('popup').style.display === 'block') {
+        closePopup();
+      }
+    });
+
+    userInput.addEventListener('input', () => {
+      const input = userInput.value.trim().replace(/\r?\n/g, '');
+      const sampleTrimmed = sample.trim().replace(/\r?\n/g, '');
+      if (input === sampleTrimmed) {
+        result.innerHTML = '<span class="correct">正解です！</span>';
+        handleSuccess();
+        showPopup();
+      } else {
+        result.innerHTML = '<span class="incorrect">まだ正しくありません</span>';
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      userInput.value = '';
+      result.innerHTML = '';
+    });
+
+    // 初期表示
+    updateStreakUI();
+  </script>
+</body>
+</html>
