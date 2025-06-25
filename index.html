@@ -186,6 +186,14 @@
       result.innerHTML = '';
     });
 
+    // サイドメニュー開閉用
+    function openMenu() {
+      document.getElementById('sideMenu').classList.add('open');
+    }
+    function closeMenu() {
+      document.getElementById('sideMenu').classList.remove('open');
+    }
+
     // 初期表示
     updateStreakUI();
   </script>
