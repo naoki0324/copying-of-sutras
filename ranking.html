@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>ランキング一覧</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: 'Noto Sans JP', sans-serif; background: #f9f9f9; margin: 0; padding: 0; }
+    .container { max-width: 600px; margin: 40px auto; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px #ddd; padding: 32px; }
+    h1 { text-align: center; color: #333; }
+    table { width: 100%; border-collapse: collapse; margin-top: 24px; }
+    th, td { border: 1px solid #ccc; padding: 12px; text-align: center; }
+    th { background: #f0f0f0; }
+    .back-btn { margin-top: 24px; display: block; width: 100%; padding: 10px 0; background: #1976d2; color: #fff; border: none; border-radius: 6px; font-size: 1em; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>ランキング一覧</h1>
+    <table>
+      <thead>
+        <tr><th>順位</th><th>ユーザー</th><th>連続日数</th></tr>
+      </thead>
+      <tbody id="rankingBody">
+        <!-- ランキングデータ挿入 -->
+      </tbody>
+    </table>
+    <button class="back-btn" onclick="window.location.href='index.html'">トップページへ戻る</button>
+  </div>
+  <script>
+    // ユーザー名をローカルストレージから取得
+    let userName = localStorage.getItem('shakyo_user');
+    if (!userName) userName = 'あなた';
+    // 連続日数をローカルストレージから取得
+    const start = localStorage.getItem('shakyo_start');
+    const latest = localStorage.getItem('shakyo_latest');
+    let streak = 0;
+    if (start && latest) {
+      const startDate = new Date(start);
+      const latestDate = new Date(latest);
+      streak = Math.floor((latestDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
+    }
+    // 仮の他ユーザーデータ（本来はサーバー等から取得）
+    const otherUsers = [
+      { name: localStorage.getItem('other_userA') || '他ユーザーA', streak: 5 },
+      { name: localStorage.getItem('other_userB') || '他ユーザーB', streak: 3 },
+      { name: localStorage.getItem('other_userC') || '他ユーザーC', streak: 1 }
+    ];
+    // 自分＋他ユーザーで配列作成
+    const allUsers = [
+      { name: userName, streak: streak },
+      ...otherUsers
+    ];
+    // 連続日数で降順ソート
+    allUsers.sort((a, b) => b.streak - a.streak);
+    // テーブルにデータ挿入
+    document.getElementById('rankingBody').innerHTML = allUsers.map((u, i) => `<tr><td>${i+1}</td><td>${u.name}</td><td>${u.streak}</td></tr>`).join('');
+  </script>
+</body>
+</html> 
