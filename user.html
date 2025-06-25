@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>ユーザー情報登録・修正</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: 'Noto Sans JP', sans-serif; background: #f9f9f9; margin: 0; padding: 0; }
+    .container { max-width: 400px; margin: 40px auto; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px #ddd; padding: 32px; }
+    h1 { text-align: center; color: #333; }
+    label { display: block; margin-bottom: 8px; font-size: 1.1em; }
+    input[type="text"] { width: 100%; padding: 10px; font-size: 1em; border-radius: 6px; border: 1px solid #ccc; margin-bottom: 20px; }
+    button { width: 100%; padding: 12px 0; font-size: 1em; border: none; border-radius: 6px; background: #1976d2; color: #fff; cursor: pointer; margin-bottom: 10px; }
+    .msg { text-align: center; color: #1976d2; margin-bottom: 16px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>ユーザー情報登録・修正</h1>
+    <div class="msg" id="msg"></div>
+    <label for="username">ユーザー名</label>
+    <input type="text" id="username" maxlength="20" placeholder="ユーザー名を入力">
+    <button onclick="saveUser()">保存</button>
+    <button onclick="window.location.href='index.html'">トップページへ戻る</button>
+  </div>
+  <script>
+    // 保存処理
+    function saveUser() {
+      const name = document.getElementById('username').value.trim();
+      if (name) {
+        localStorage.setItem('shakyo_user', name);
+        document.getElementById('msg').textContent = '保存しました！';
+      } else {
+        document.getElementById('msg').textContent = 'ユーザー名を入力してください';
+      }
+    }
+    // 初期表示
+    window.onload = function() {
+      const saved = localStorage.getItem('shakyo_user');
+      if (saved) document.getElementById('username').value = saved;
+    }
+  </script>
+</body>
+</html> 
